@@ -6,36 +6,35 @@ import { isTouchDevice } from "../utils/pointer.js";
 
 import secureShieldImg from "../assets/secureshield.png";
 import cgpaImg from "../assets/cgpa-calculator.png";
-import bookSearchImg from "../assets/reactprojects.png";
+import mcqImg from "../assets/mcq-practice.png";
 
 const allProjects = [
   {
     name: "SecureShield",
     category: "ml",
-    desc: "Built the React frontend for a phishing URL and SMS scam detection system (team project) — won First Position at NCIT's Final Year Project Exhibition 2083.",
+    desc: "Built the React frontend for a team's phishing URL and SMS scam detector. 1st place, NCIT FYP Expo 2083.",
     image: secureShieldImg,
     links: { view: "https://secureshhield.netlify.app", code: "https://github.com/niraj5511/secureshield-frontend" },
   },
   {
     name: "CGPA Calculator",
     category: "tool",
-    desc: "A professional CGPA calculator. Add subjects, credits, and grades per semester. Save results and share via link.",
+    desc: "Calculate your CGPA semester by semester with subjects, credits and grades. Save and share via link.",
     image: cgpaImg,
     links: { view: "/cgpacalculator", code: "https://github.com/niraj5511/CGPA-Calculator" },
   },
   {
-    name: "Book Search",
-    category: "web",
-    desc: "A web-based platform made using React for searching books using the Google Books API.",
-    image: bookSearchImg,
-    links: { view: "https://booksearchi.web.app/", code: "https://github.com/niraj5511/ReactProject" },
+    name: "MCQ Practice",
+    category: "tool",
+    desc: "A digital OMR sheet for timed MCQ exam practice. Paste the answer key to get your score and progress.",
+    image: mcqImg,
+    links: { view: "/mcq-practice", code: "https://github.com/niraj5511/portfolio_website/tree/main/src/pages/mcq-practice" },
   },
 ];
 
 const filters = [
   { label: "All Projects", value: "*" },
   { label: "Machine Learning", value: "ml" },
-  { label: "Web Apps", value: "web" },
   { label: "Tools", value: "tool" },
 ];
 

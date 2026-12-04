@@ -92,6 +92,9 @@ const Footer = () => {
                 <Link to="/cgpacalculator">CGPA Calculator</Link>
               </li>
               <li>
+                <Link to="/mcq-practice">MCQ Practice</Link>
+              </li>
+              <li>
                 <a href={RESUME} target="_blank" rel="noreferrer">
                   Resume
                   <i
