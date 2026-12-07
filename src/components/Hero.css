@@ -48,14 +48,14 @@
 .home .image img:hover {
   box-shadow: 0 5px 10px var(--shadow-color);
 }
-.home .content h2 {
+.home .content h1 {
   /* caps at the original 5rem from ~890px up, so the desktop size is
      unchanged; below that it scales instead of overflowing a 360px phone */
   font-size: clamp(3.2rem, 9vw, 5rem);
   font-weight: 800;
   color: var(--text);
 }
-.home .content h2 span {
+.home .content h1 span {
   font-size: inherit;
   font-weight: 800;
   color: var(--accent-alt);

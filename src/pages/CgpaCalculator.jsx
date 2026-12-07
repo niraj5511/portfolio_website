@@ -195,10 +195,10 @@ const CgpaCalculator = () => {
   };
 
   const overall = overallStats();
-  // inside the component:
+
   usePageMeta(
     "Pokhara University CGPA Calculator (SGPA & CGPA) | Niraj Bhusal",
-    "Free CGPA calculator for Pokhara University students...",
+    "Free CGPA calculator for Pokhara University students. Add semesters, subjects, credits and grades, autofill the Computer or Software Engineering curriculum, and export a PDF.",
   );
 
   return (

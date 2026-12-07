@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import VanillaTilt from "vanilla-tilt";
 import "./ProjectsPage.css";
 import { isTouchDevice } from "../utils/pointer.js";
-
+import usePageMeta from "../utils/usePageMeta.js";
 import secureShieldImg from "../assets/secureshield.png";
 import cgpaImg from "../assets/cgpa-calculator.png";
 import mcqImg from "../assets/mcq-practice.png";
@@ -14,21 +14,30 @@ const allProjects = [
     category: "ml",
     desc: "Built the React frontend for a team's phishing URL and SMS scam detector. 1st place, NCIT FYP Expo 2083.",
     image: secureShieldImg,
-    links: { view: "https://secureshhield.netlify.app", code: "https://github.com/niraj5511/secureshield-frontend" },
+    links: {
+      view: "https://secureshhield.netlify.app",
+      code: "https://github.com/niraj5511/secureshield-frontend",
+    },
   },
   {
     name: "CGPA Calculator",
     category: "tool",
     desc: "Calculate your CGPA semester by semester with subjects, credits and grades. Save and share via link.",
     image: cgpaImg,
-    links: { view: "/cgpacalculator", code: "https://github.com/niraj5511/CGPA-Calculator" },
+    links: {
+      view: "/cgpacalculator",
+      code: "https://github.com/niraj5511/CGPA-Calculator",
+    },
   },
   {
     name: "MCQ Practice",
     category: "tool",
     desc: "A digital OMR sheet for timed MCQ exam practice. Paste the answer key to get your score and progress.",
     image: mcqImg,
-    links: { view: "/mcq-practice", code: "https://github.com/niraj5511/portfolio_website/tree/main/src/pages/mcq-practice" },
+    links: {
+      view: "/mcq-practice",
+      code: "https://github.com/niraj5511/portfolio_website/tree/main/src/pages/mcq-practice",
+    },
   },
 ];
 
@@ -72,6 +81,10 @@ const ProjectsPage = () => {
     setRevealed(null);
   }, [activeFilter]);
 
+  usePageMeta(
+    "Projects by Niraj Bhusal | SecureShield, CGPA Calculator, MCQ Practice",
+    "Projects built by Niraj Bhusal: SecureShield phishing detector, a Pokhara University CGPA calculator and an MCQ practice OMR sheet.",
+  );
   return (
     <section className="projects-page" id="work">
       <h2 className="heading">

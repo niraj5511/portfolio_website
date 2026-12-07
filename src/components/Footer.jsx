@@ -103,6 +103,9 @@ const Footer = () => {
                   ></i>
                 </a>
               </li>
+              <li>
+                <Link to="/privacy-policy">Privacy Policy</Link>
+              </li>
             </ul>
           </nav>
 
@@ -123,7 +126,7 @@ const Footer = () => {
                 <i className="fas fa-location-dot" aria-hidden="true"></i>
                 <a
                   href={`https://www.google.com/maps/search/${encodeURIComponent(
-                    LOCATION
+                    LOCATION,
                   )}`}
                   target="_blank"
                   rel="noreferrer"

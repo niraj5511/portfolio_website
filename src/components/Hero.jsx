@@ -121,11 +121,11 @@ const Hero = () => {
       <div id="particles-js"></div>
 
       <div className="content">
-        <h2>
+        <h1>
           Hi There,
           <br />
           I'm Niraj <span>Bhusal</span>
-        </h2>
+        </h1>
         <p>
           I am into <span className="typing-text" ref={typedTextRef}></span>
         </p>

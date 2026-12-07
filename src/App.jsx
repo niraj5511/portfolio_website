@@ -10,6 +10,7 @@ import ProjectsPage from "./pages/ProjectsPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import CgpaCalculator from "./pages/CgpaCalculator.jsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 
 // Loaded only when someone opens /mcq-practice, so the home page stays light.
 const McqPractice = lazy(() => import("./pages/mcq-practice/McqPractice.jsx"));
@@ -40,6 +41,7 @@ function App() {
               </RouteErrorBoundary>
             }
           />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
