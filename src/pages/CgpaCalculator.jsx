@@ -1,3 +1,4 @@
+import usePageMeta from "../utils/usePageMeta.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import jsPDF from "jspdf";
@@ -194,6 +195,11 @@ const CgpaCalculator = () => {
   };
 
   const overall = overallStats();
+  // inside the component:
+  usePageMeta(
+    "Pokhara University CGPA Calculator (SGPA & CGPA) | Niraj Bhusal",
+    "Free CGPA calculator for Pokhara University students...",
+  );
 
   return (
     <section className="cgpa-calculator" id="cgpacalculator">

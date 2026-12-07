@@ -160,7 +160,11 @@ const Hero = () => {
               </a>
             </li>
             <li>
-              <a className="instagram" aria-label="Instagram" href="#">
+              <a
+                className="instagram"
+                aria-label="Instagram"
+                href="https://www.instagram.com/niraj_bhusal551"
+              >
                 <i className="fab fa-instagram"></i>
               </a>
             </li>
