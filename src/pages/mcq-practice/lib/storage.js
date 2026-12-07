@@ -81,6 +81,12 @@ export const loadSheet = () => read("sheet");
 export const saveSheet = (sheet) =>
   write("sheet", sheet && { ...sheet, elapsedMs: sheetElapsed(sheet, Date.now()), runningSince: null });
 
+/** Question sets: the run in progress (one at a time) and best/last score per set. */
+export const loadSetRun = () => read("setRun");
+export const saveSetRun = (run) => write("setRun", run);
+export const loadSetScores = () => read("setScores") ?? {};
+export const saveSetScores = (scores) => write("setScores", scores);
+
 /* ---------- export, backup, restore ---------- */
 
 export function attemptsToCsv(attempts) {
