@@ -1,6 +1,6 @@
-// Question sets: ready-made MCQs from books, with instant answers and
-// explanations. Each set is credited to its book (see question-sets/index.js).
-import { useEffect, useMemo, useState } from "react";
+// Question sets: ready-made MCQs from books, taken as a test: answer every
+// question, then see the score with answers and explanations. Each set is credited to its book (see question-sets/index.js).
+import { useEffect, useState } from "react";
 import { useConfirm } from "../components/feedback.jsx";
 import { Badge, EmptyState, Icon, PageHeader } from "../components/ui.jsx";
 import { OPTION_LETTERS, formatDateTime, plural } from "../lib/exam.js";
@@ -8,14 +8,6 @@ import * as storage from "../lib/storage.js";
 import { QUESTION_SETS, answerLabel, creditLine, findSet, isCorrect } from "../question-sets/index.js";
 
 const range = (n) => Array.from({ length: n }, (_, i) => i);
-function shuffled(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** Correct count for a run; `order` holds indices into set.questions. */
 function scoreRun(set, run) {
@@ -32,8 +24,6 @@ export default function SetsScreen() {
   });
   const [view, setView] = useState(() => (run ? (run.finished ? "result" : "quiz") : "list"));
   const [scores, setScores] = useState(storage.loadSetScores);
-  const [mode, setMode] = useState(() => run?.mode ?? "test");
-  const [shuffle, setShuffle] = useState(false);
 
   useEffect(() => {
     storage.saveSetRun(run);
@@ -45,7 +35,7 @@ export default function SetsScreen() {
 
   const set = run ? findSet(run.setId) : null;
 
-  const begin = async (s, { order, partial = false, runMode = mode } = {}) => {
+  const begin = async (s, { order, partial = false } = {}) => {
     if (run && !run.finished && run.setId !== s.id) {
       const other = findSet(run.setId);
       const ok = await confirm({
@@ -59,8 +49,7 @@ export default function SetsScreen() {
     const all = range(s.questions.length);
     setRun({
       setId: s.id,
-      mode: runMode,
-      order: order ?? (shuffle ? shuffled(all) : all),
+      order: order ?? all,
       partial,
       answers: {},
       current: 0,
@@ -89,8 +78,8 @@ export default function SetsScreen() {
       <Result
         set={set}
         run={run}
-        onRetry={() => begin(set, { runMode: run.mode, order: run.partial ? shuffled(run.order) : undefined, partial: run.partial })}
-        onRetryWrong={(wrong) => begin(set, { order: wrong, partial: true, runMode: run.mode })}
+        onRetry={() => begin(set, { order: run.partial ? run.order : undefined, partial: run.partial })}
+        onRetryWrong={(wrong) => begin(set, { order: wrong, partial: true })}
         onBack={() => setView("list")}
       />
     );
@@ -98,28 +87,10 @@ export default function SetsScreen() {
 
   return (
     <div className="mq-stack-lg">
-      <PageHeader title="Question sets" subtitle="Ready-made questions from licence-exam books, with answers and explanations. Each set credits the book it comes from." />
-
-      <div className="mq-card mq-qs-options">
-        <div>
-          <span className="mq-qs-label">Mode</span>
-          <div className="mq-segmented" role="group" aria-label="Mode">
-            <button type="button" aria-pressed={mode === "test"} onClick={() => setMode("test")}>
-              Test
-            </button>
-            <button type="button" aria-pressed={mode === "practice"} onClick={() => setMode("practice")}>
-              Practice
-            </button>
-          </div>
-          <p className="mq-muted mq-qs-mode-note">
-            {mode === "practice" ? "See the answer and explanation right after each question." : "Answer everything first, then see your score and all explanations."}
-          </p>
-        </div>
-        <label className="mq-qs-check">
-          <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
-          Shuffle question order
-        </label>
-      </div>
+      <PageHeader
+        title="Question sets"
+        subtitle="Past licence-exam questions from books. Answer every question, then see your score with the correct answers and explanations. Each set credits the book it comes from."
+      />
 
       {QUESTION_SETS.length === 0 ? (
         <EmptyState icon="file" title="No question sets yet">
@@ -241,17 +212,13 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
   const qi = run.order[pos];
   const q = set.questions[qi];
   const chosen = run.answers[qi];
-  const practice = run.mode === "practice";
-  const reveal = practice && !!chosen;
   const isLast = pos === run.order.length - 1;
   const answeredCount = run.order.filter((i) => run.answers[i]).length;
-  const live = useMemo(() => (practice ? scoreRun(set, run) : null), [practice, set, run]);
 
   const go = (p) => setRun((r) => ({ ...r, current: Math.max(0, Math.min(r.order.length - 1, p)) }));
   const pick = (letter) => {
     setRun((r) => {
       const cur = r.answers[qi];
-      if (r.mode === "practice" && cur) return r; // locked once checked
       const answers = { ...r.answers };
       if (cur === letter) delete answers[qi];
       else answers[qi] = letter;
@@ -297,9 +264,8 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
         <div className="mq-qs-bar-title">
           <b>{set.title}</b>
           <span className="mq-muted">
-            {practice ? "Practice mode" : "Test mode"}
-            {run.partial ? " · wrong answers only" : ""}
-            {live ? ` · ${live.right} right, ${live.wrong} wrong` : ` · ${answeredCount}/${run.order.length} answered`}
+            {run.partial ? "Wrong answers only · " : ""}
+            {answeredCount}/{run.order.length} answered
           </span>
         </div>
       </div>
@@ -317,8 +283,7 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
         </div>
         <p className="mq-qs-qtext">{q.question}</p>
         {q.image && <img className="mq-qs-img" src={q.image} alt={`Figure for question ${pos + 1}`} loading="lazy" />}
-        <OptionList q={q} chosen={chosen} reveal={reveal} onPick={pick} disabled={reveal} />
-        {reveal && <Explanation q={q} chosen={chosen} />}
+        <OptionList q={q} chosen={chosen} onPick={pick} />
       </article>
 
       <div className="mq-qs-nav">
@@ -341,7 +306,7 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
           {run.order.map((i, p) => {
             const a = run.answers[i];
             let cls = "mq-cell";
-            if (a) cls += practice ? (isCorrect(set.questions[i], a) ? " right" : " wrong") : " answered";
+            if (a) cls += " answered";
             if (p === pos) cls += " current";
             return (
               <button key={i} type="button" className={cls} onClick={() => go(p)} aria-label={`Question ${p + 1}${a ? ", answered" : ""}`}>

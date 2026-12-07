@@ -32,8 +32,9 @@
 // }
 import { OPTION_LETTERS } from "../lib/exam.js";
 import panaComputerSet1 from "./pana-computer-set-1.js";
+import panaComputerSet2 from "./pana-computer-set-2.js";
 
-const SETS = [panaComputerSet1];
+const SETS = [panaComputerSet1, panaComputerSet2];
 
 /** Correct letters of a question as a list (the book may accept more than one). */
 export const answersOf = (q) => (Array.isArray(q.answer) ? q.answer : [q.answer]);
