@@ -1,5 +1,17 @@
-// Question sets: ready-made MCQs with answers and explanations, each credited
-// to the book it comes from. To add a set:
+// Question sets: ready-made MCQs with answers and explanations. Two kinds:
+//   - Our own practice sets, in own/ (own: true). They have no credit line.
+//   - Past questions from books, in this folder. Each credits its book in `source`.
+//
+// Our own sets use the same format as below, but with these instead of `source`:
+//   own: true,
+//   group: "chapter" or "full",      // which list it appears in
+//   chapter: 1,                      // for chapter sets, the syllabus chapter number
+//   minutes: 120,                    // optional time limit; leave out for an untimed set
+//   passPercent: 50,                 // optional pass mark, shown in the result
+// Our own sets are shuffled on every attempt.
+// and each question can have `topic: "1.2"`, its syllabus topic (see ../syllabus).
+//
+// To add a book set:
 //   1. Copy an existing set file to a new file in this folder (e.g. nec-civil-ch1.js).
 //   2. Fill in `source` (the book credit) and `questions`.
 //   3. Import it below and add it to SETS.
@@ -31,6 +43,8 @@
 //   ],
 // }
 import { OPTION_LETTERS } from "../lib/exam.js";
+import computerFullSet1 from "./own/computer-full-set-1.js";
+import computerFullSet2 from "./own/computer-full-set-2.js";
 import panaComputerSet1 from "./pana-computer-set-1.js";
 import panaComputerSet2 from "./pana-computer-set-2.js";
 import panaComputerSet3 from "./pana-computer-set-3.js";
@@ -40,7 +54,20 @@ import panaComputerSet6 from "./pana-computer-set-6.js";
 import panaComputerSet7 from "./pana-computer-set-7.js";
 import panaComputerSet8 from "./pana-computer-set-8.js";
 
-const SETS = [panaComputerSet1, panaComputerSet2, panaComputerSet3, panaComputerSet4, panaComputerSet5, panaComputerSet6, panaComputerSet7, panaComputerSet8];
+const SETS = [
+  // our own: full syllabus
+  computerFullSet1,
+  computerFullSet2,
+  // past questions from books
+  panaComputerSet1,
+  panaComputerSet2,
+  panaComputerSet3,
+  panaComputerSet4,
+  panaComputerSet5,
+  panaComputerSet6,
+  panaComputerSet7,
+  panaComputerSet8,
+];
 
 /** Correct letters of a question as a list (the book may accept more than one). */
 export const answersOf = (q) => (Array.isArray(q.answer) ? q.answer : [q.answer]);
@@ -53,7 +80,7 @@ export function checkSet(set) {
   const problems = [];
   if (!set.id) problems.push("missing id");
   if (!set.title) problems.push("missing title");
-  if (!set.source?.book) problems.push("missing source.book (the book credit)");
+  if (!set.own && !set.source?.book) problems.push("missing source.book (the book credit)");
   if (!Array.isArray(set.questions) || !set.questions.length) problems.push("no questions");
   (set.questions ?? []).forEach((q, i) => {
     const n = `question ${i + 1}`;
@@ -76,6 +103,8 @@ for (const set of SETS) {
 }
 
 export const QUESTION_SETS = SETS.filter((s) => checkSet(s).length === 0);
+export const OWN_SETS = QUESTION_SETS.filter((s) => s.own);
+export const BOOK_SETS = QUESTION_SETS.filter((s) => !s.own);
 export const findSet = (id) => QUESTION_SETS.find((s) => s.id === id) ?? null;
 
 /** "Book — Authors (Publisher, Edition)" */

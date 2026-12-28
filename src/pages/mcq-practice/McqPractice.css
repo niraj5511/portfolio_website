@@ -2647,3 +2647,134 @@ html[data-theme="dark"] .mq-bubble.mine.wrong {
 .mq-qs-note b {
   color: var(--mq-warning);
 }
+/* list of sets: tabs and group headings */
+.mq-qs-tabs {
+  max-width: 460px;
+}
+.mq-qs-group-text {
+  margin: 4px 0 16px;
+}
+
+/* timed sets, marking for review */
+.mq-qs-bar.timed {
+  position: sticky;
+  top: var(--mq-header);
+  z-index: 5;
+  padding: 10px 0;
+  background: var(--mq-bg);
+}
+.mq-qs-bar.timed .mq-qs-bar-title {
+  flex: 1;
+}
+.mq-qs-timer {
+  margin-left: auto;
+}
+.mq-qs-flag {
+  margin-top: 14px;
+  align-self: flex-start;
+  justify-self: start;
+}
+.mq-qs-flag.on {
+  color: var(--mq-warning);
+  background: var(--mq-warning-soft);
+}
+.mq-qs-legend {
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+@media (max-width: 560px) {
+  .mq-qs-bar.timed .mq-qs-bar-title b {
+    display: none; /* keeps the bar to one line */
+  }
+}
+
+/* ---------- syllabus ---------- */
+.mq-syl-chapter {
+  padding: 0;
+  overflow: hidden;
+}
+.mq-syl-chapter summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.mq-syl-chapter summary::-webkit-details-marker {
+  display: none;
+}
+.mq-syl-chapter summary:hover {
+  background: var(--mq-surface-2);
+}
+.mq-syl-chapter summary:focus-visible {
+  outline: 2px solid var(--mq-primary);
+  outline-offset: -2px;
+}
+.mq-syl-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--mq-primary-soft);
+  color: var(--mq-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+.mq-syl-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mq-heading);
+}
+.mq-syl-name small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mq-muted);
+}
+.mq-syl-chapter summary > .mq-ic {
+  flex: none;
+  color: var(--mq-muted);
+  transition: transform 0.2s;
+}
+.mq-syl-chapter[open] summary > .mq-ic {
+  transform: rotate(90deg);
+}
+.mq-syl-topics {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px 20px;
+  border-top: 1px solid var(--mq-line);
+}
+.mq-syl-topics h5 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mq-heading);
+}
+.mq-syl-topics p {
+  margin-top: 3px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--mq-text);
+}
+.mq-syl-practice {
+  justify-self: start;
+}
+
+/* five tabs on phones: size each one to its label */
+@media (max-width: 560px) {
+  .mq-nav {
+    gap: 2px;
+  }
+  .mq-nav .mq-nav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}

@@ -16,13 +16,15 @@ import SetsScreen from "./screens/SetsScreen.jsx";
 import ResultScreen from "./screens/ResultScreen.jsx";
 import SetupScreen from "./screens/SetupScreen.jsx";
 import SheetScreen from "./screens/SheetScreen.jsx";
+import SyllabusScreen from "./screens/SyllabusScreen.jsx";
 import "./McqPractice.css";
 import usePageMeta from "../../utils/usePageMeta.js";
 
 const TABS = [
-  { screen: "home", label: "Overview", icon: "home" },
+  { screen: "home", label: "Overview", short: "Home", icon: "home" },
   { screen: "sets", label: "Question sets", short: "Sets", icon: "layers" },
-  { screen: "setup", label: "New test", icon: "plus" },
+  { screen: "syllabus", label: "Syllabus", icon: "file" },
+  { screen: "setup", label: "New test", short: "Test", icon: "plus" },
   { screen: "history", label: "History", icon: "chart" },
 ];
 
@@ -50,7 +52,7 @@ function Layout() {
   const app = useApp();
   const [showKeys, setShowKeys] = useState(false);
   const inTest = app.screen === "sheet" && app.sheet;
-  const activeTab = ["home", "history", "sets"].includes(app.screen)
+  const activeTab = ["home", "history", "sets", "syllabus"].includes(app.screen)
     ? app.screen
     : "setup";
 
@@ -67,6 +69,7 @@ function Layout() {
     content = <ResultScreen key={app.current.id} attempt={app.current} />;
   else if (app.screen === "history") content = <HistoryScreen />;
   else if (app.screen === "sets") content = <SetsScreen />;
+  else if (app.screen === "syllabus") content = <SyllabusScreen />;
   else if (app.screen === "setup" || app.screen === "sheet")
     content = <SetupScreen />;
   else content = <HomeScreen />;
@@ -79,7 +82,7 @@ function Layout() {
             <i className="fas fa-clipboard-check"></i> MCQ <span>Practice</span>
           </h2>
           <p className="mq-subtitle">
-            Digital OMR answer sheet and book question sets for licence exam
+            Digital OMR answer sheet, question sets and syllabus for licence exam
             practice
           </p>
 

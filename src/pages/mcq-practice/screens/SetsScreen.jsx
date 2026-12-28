@@ -1,13 +1,46 @@
-// Question sets: ready-made MCQs from books, taken as a test: answer every
-// question, then see the score with answers and explanations. Each set is credited to its book (see question-sets/index.js).
-import { useEffect, useState } from "react";
-import { useConfirm } from "../components/feedback.jsx";
+// Question sets: our own practice sets and past questions from books, taken as a
+// test: answer every question, then see the score with answers and explanations.
+// Book sets show a credit; our own don't (see question-sets/index.js).
+import { useEffect, useRef, useState } from "react";
+import { useApp } from "../AppState.jsx";
+import { useConfirm, useToast } from "../components/feedback.jsx";
 import { Badge, EmptyState, Icon, PageHeader } from "../components/ui.jsx";
-import { OPTION_LETTERS, formatDateTime, plural } from "../lib/exam.js";
+import { OPTION_LETTERS, formatClock, formatDateTime, formatDuration, plural } from "../lib/exam.js";
 import * as storage from "../lib/storage.js";
-import { QUESTION_SETS, answerLabel, creditLine, findSet, isCorrect } from "../question-sets/index.js";
+import { BOOK_SETS, OWN_SETS, answerLabel, creditLine, findSet, isCorrect } from "../question-sets/index.js";
+import { SYLLABUS } from "../syllabus/nec-computer.js";
+
+const WARN_MS = 10 * 60_000; // the clock turns orange for the last 10 minutes
 
 const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Time limit of a run in ms; 0 = untimed. Retries of missed questions are never timed. */
+const limitOf = (set, run) => (set.minutes && !run.partial ? set.minutes * 60_000 : 0);
+const timeLeft = (set, run) => Math.max(0, limitOf(set, run) - (run.elapsedMs ?? 0));
+
+/** Marks per syllabus chapter: [{ chapter, title, right, total }]. */
+function scoreByChapter(set, run) {
+  const byChapter = new Map();
+  for (const i of run.order) {
+    const q = set.questions[i];
+    if (!q.topic) continue;
+    const no = Number(q.topic.split(".")[0]);
+    const row = byChapter.get(no) ?? { chapter: no, title: SYLLABUS.find((c) => c.chapter === no)?.title ?? "", right: 0, total: 0 };
+    row.total += 1;
+    if (isCorrect(q, run.answers[i])) row.right += 1;
+    byChapter.set(no, row);
+  }
+  return [...byChapter.values()].sort((a, b) => a.chapter - b.chapter);
+}
 
 /** Correct count for a run; `order` holds indices into set.questions. */
 function scoreRun(set, run) {
@@ -17,6 +50,7 @@ function scoreRun(set, run) {
 }
 
 export default function SetsScreen() {
+  const app = useApp();
   const confirm = useConfirm();
   const [run, setRun] = useState(() => {
     const saved = storage.loadSetRun();
@@ -24,6 +58,8 @@ export default function SetsScreen() {
   });
   const [view, setView] = useState(() => (run ? (run.finished ? "result" : "quiz") : "list"));
   const [scores, setScores] = useState(storage.loadSetScores);
+  // Opens on the list that holds the last set you were taking.
+  const [tab, setTab] = useState(() => (run && !findSet(run.setId).own ? "books" : "own"));
 
   useEffect(() => {
     storage.saveSetRun(run);
@@ -46,19 +82,22 @@ export default function SetsScreen() {
       });
       if (!ok) return;
     }
+    // Our own sets come in a new order each time; book sets keep the book's order.
     const all = range(s.questions.length);
     setRun({
       setId: s.id,
-      order: order ?? all,
+      order: order ?? (s.own ? shuffled(all) : all),
       partial,
       answers: {},
+      flags: {}, // questions marked for review
+      elapsedMs: 0,
       current: 0,
       finished: false,
     });
     setView("quiz");
   };
 
-  const finish = () => {
+  const finish = (timeUp = false) => {
     const r = scoreRun(set, run);
     if (!run.partial) {
       const prev = scores[set.id];
@@ -66,7 +105,7 @@ export default function SetsScreen() {
       setScores(next);
       storage.saveSetScores(next);
     }
-    setRun({ ...run, finished: true });
+    setRun({ ...run, finished: true, timeUp });
     setView("result");
   };
 
@@ -85,68 +124,117 @@ export default function SetsScreen() {
     );
   }
 
+  const card = (s) => (
+    <SetCard
+      key={s.id}
+      set={s}
+      score={scores[s.id]}
+      run={run && !run.finished && run.setId === s.id ? run : null}
+      onStart={() => begin(s)}
+      onResume={() => setView("quiz")}
+    />
+  );
+  const full = OWN_SETS.filter((s) => s.group !== "chapter");
+  const chapters = OWN_SETS.filter((s) => s.group === "chapter");
+
   return (
     <div className="mq-stack-lg">
       <PageHeader
         title="Question sets"
-        subtitle="Past licence-exam questions from books. Answer every question, then see your score with the correct answers and explanations. Each set credits the book it comes from."
+        subtitle="Answer every question, then see your score with the correct answers and explanations."
+        actions={
+          <button type="button" className="mq-btn mq-btn-secondary" onClick={() => app.navigate("syllabus")}>
+            <Icon name="file" size={16} /> View syllabus
+          </button>
+        }
       />
 
-      {QUESTION_SETS.length === 0 ? (
-        <EmptyState icon="file" title="No question sets yet">
-          Sets added to the question-sets folder appear here.
-        </EmptyState>
+      <div className="mq-segmented mq-qs-tabs" role="group" aria-label="Type of set">
+        <button type="button" aria-pressed={tab === "own"} onClick={() => setTab("own")}>
+          Practice sets ({OWN_SETS.length})
+        </button>
+        <button type="button" aria-pressed={tab === "books"} onClick={() => setTab("books")}>
+          Past questions ({BOOK_SETS.length})
+        </button>
+      </div>
+
+      {tab === "own" ? (
+        <>
+          <SetGroup title="Full syllabus" text="In the NEC exam format: 100 questions from all 10 chapters, 2 hours, 50% to pass.">
+            {full.map(card)}
+          </SetGroup>
+          <SetGroup title="By chapter" text="Study one chapter of the syllabus at a time. More chapters are being added.">
+            {chapters.map(card)}
+          </SetGroup>
+        </>
       ) : (
-        <div className="mq-qs-grid">
-          {QUESTION_SETS.map((s) => {
-            const sc = scores[s.id];
-            const inProgress = run && !run.finished && run.setId === s.id;
-            const done = inProgress ? Object.keys(run.answers).length : 0;
-            return (
-              <article key={s.id} className="mq-card mq-qs-set">
-                <div className="mq-qs-set-head">
-                  {s.subject && <Badge tone="primary">{s.subject}</Badge>}
-                  {s.sample && <Badge tone="warning">Sample</Badge>}
-                </div>
-                <h4 className="mq-qs-set-title">{s.title}</h4>
-                {s.description && <p className="mq-muted">{s.description}</p>}
-                <Credit source={s.source} />
-                <div className="mq-qs-set-meta">
-                  <span>
-                    <Icon name="file" size={16} /> {plural(s.questions.length, "question")}
-                  </span>
-                  {sc && (
-                    <span title={`Last: ${Math.round(sc.last)}% · ${formatDateTime(sc.at)}`}>
-                      <Icon name="trophy" size={16} /> Best {Math.round(sc.best)}%
-                    </span>
-                  )}
-                </div>
-                <div className="mq-qs-set-actions">
-                  {inProgress ? (
-                    <>
-                      <button type="button" className="mq-btn mq-btn-primary" onClick={() => setView("quiz")}>
-                        <Icon name="play" size={16} /> Resume ({done}/{run.order.length})
-                      </button>
-                      <button type="button" className="mq-btn mq-btn-ghost" onClick={() => begin(s)}>
-                        Start over
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" className="mq-btn mq-btn-primary" onClick={() => begin(s)}>
-                      <Icon name="play" size={16} /> Start
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <SetGroup title="Past questions from books" text="Past licence-exam questions. Each set credits the book it comes from.">
+          {BOOK_SETS.map(card)}
+        </SetGroup>
       )}
     </div>
   );
 }
 
+function SetGroup({ title, text, children }) {
+  if (!children.length) return null;
+  return (
+    <section>
+      <h4 className="mq-section-title">{title}</h4>
+      <p className="mq-muted mq-qs-group-text">{text}</p>
+      <div className="mq-qs-grid">{children}</div>
+    </section>
+  );
+}
+
+/** One set in the list. `run` is its unfinished run, if there is one. */
+function SetCard({ set, score, run, onStart, onResume }) {
+  return (
+    <article className="mq-card mq-qs-set">
+      <div className="mq-qs-set-head">
+        {set.subject && <Badge tone="primary">{set.subject}</Badge>}
+        {set.sample && <Badge tone="warning">Sample</Badge>}
+      </div>
+      <h4 className="mq-qs-set-title">{set.title}</h4>
+      {set.description && <p className="mq-muted">{set.description}</p>}
+      <Credit source={set.source} />
+      <div className="mq-qs-set-meta">
+        <span>
+          <Icon name="file" size={16} /> {plural(set.questions.length, "question")}
+        </span>
+        {set.minutes && (
+          <span>
+            <Icon name="clock" size={16} /> {run && limitOf(set, run) ? `${formatClock(timeLeft(set, run))} left` : formatDuration(set.minutes * 60_000)}
+          </span>
+        )}
+        {score && (
+          <span title={`Last: ${Math.round(score.last)}% · ${formatDateTime(score.at)}`}>
+            <Icon name="trophy" size={16} /> Best {Math.round(score.best)}%
+          </span>
+        )}
+      </div>
+      <div className="mq-qs-set-actions">
+        {run ? (
+          <>
+            <button type="button" className="mq-btn mq-btn-primary" onClick={onResume}>
+              <Icon name="play" size={16} /> Resume ({Object.keys(run.answers).length}/{run.order.length})
+            </button>
+            <button type="button" className="mq-btn mq-btn-ghost" onClick={onStart}>
+              Start over
+            </button>
+          </>
+        ) : (
+          <button type="button" className="mq-btn mq-btn-primary" onClick={onStart}>
+            <Icon name="play" size={16} /> Start
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function Credit({ source, page }) {
+  if (!source) return null;
   return (
     <div className="mq-qs-credit">
       <Icon name="info" size={16} />
@@ -206,14 +294,63 @@ function Explanation({ q, chosen }) {
   );
 }
 
+/** Counts time on a timed run. It stops while the page is hidden, closed or on another screen. */
+function useExamClock(limit, setRun) {
+  useEffect(() => {
+    if (!limit) return;
+    let last = Date.now();
+    const add = () => {
+      const now = Date.now();
+      const ms = Math.min(now - last, 5000); // a longer gap means the device was asleep
+      last = now;
+      setRun((r) => (r && !r.finished ? { ...r, elapsedMs: Math.min(limit, (r.elapsedMs ?? 0) + ms) } : r));
+    };
+    const t = setInterval(() => {
+      if (!document.hidden) add();
+    }, 1000);
+    const onVisibility = () => {
+      if (document.hidden) add();
+      else last = Date.now();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [limit, setRun]);
+}
+
 function Quiz({ set, run, setRun, onFinish, onExit }) {
   const confirm = useConfirm();
+  const toast = useToast();
   const pos = Math.min(run.current, run.order.length - 1);
   const qi = run.order[pos];
   const q = set.questions[qi];
   const chosen = run.answers[qi];
   const isLast = pos === run.order.length - 1;
   const answeredCount = run.order.filter((i) => run.answers[i]).length;
+
+  const flagged = !!run.flags?.[qi];
+  const flagCount = run.order.filter((i) => run.flags?.[i]).length;
+
+  const limit = limitOf(set, run);
+  const left = timeLeft(set, run);
+  const lowTime = limit > 0 && left <= WARN_MS;
+  useExamClock(limit, setRun);
+
+  // Submits once only, even if time runs out while the Finish dialog is open.
+  const submitted = useRef(false);
+  const submit = (timeUp) => {
+    if (submitted.current) return;
+    submitted.current = true;
+    onFinish(timeUp);
+  };
+  useEffect(() => {
+    if (limit && left === 0) submit(true);
+  });
+  useEffect(() => {
+    if (lowTime) toast("10 minutes or less left");
+  }, [lowTime, toast]);
 
   const go = (p) => setRun((r) => ({ ...r, current: Math.max(0, Math.min(r.order.length - 1, p)) }));
   const pick = (letter) => {
@@ -226,29 +363,44 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
     });
   };
 
+  const toggleFlag = () => {
+    setRun((r) => {
+      const flags = { ...r.flags };
+      if (flags[qi]) delete flags[qi];
+      else flags[qi] = true;
+      return { ...r, flags };
+    });
+  };
+
   const tryFinish = async () => {
     const blank = run.order.length - answeredCount;
-    if (blank) {
+    if (blank || flagCount || limit) {
+      const notes = [
+        blank && `${plural(blank, "question")} still unanswered. They’ll count as wrong.`,
+        flagCount && `${plural(flagCount, "question")} marked for review.`,
+        limit && `${formatClock(left)} left on the clock.`,
+      ].filter(Boolean);
       const ok = await confirm({
         title: "Finish this set?",
-        body: `${plural(blank, "question")} still unanswered. They’ll count as wrong.`,
+        body: notes.join(" "),
         confirmLabel: "Finish",
         cancelLabel: "Keep going",
       });
       if (!ok) return;
     }
-    onFinish();
+    submit(false);
   };
 
-  // Keyboard: A–E to answer, ← → to move.
+  // Keyboard: A–E to answer, M to mark for review, ← → to move.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [role=dialog]")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, dialog")) return;
       const at = OPTION_LETTERS.indexOf(e.key.toUpperCase());
       if (at >= 0 && at < q.options.length) {
         e.preventDefault();
         pick(OPTION_LETTERS[at]);
-      } else if (e.key === "ArrowRight") go(pos + 1);
+      } else if (e.key.toLowerCase() === "m") toggleFlag();
+      else if (e.key === "ArrowRight") go(pos + 1);
       else if (e.key === "ArrowLeft") go(pos - 1);
     };
     window.addEventListener("keydown", onKey);
@@ -257,7 +409,7 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
 
   return (
     <div className="mq-stack-md">
-      <div className="mq-qs-bar">
+      <div className={`mq-qs-bar${limit ? " timed" : ""}`}>
         <button type="button" className="mq-btn mq-btn-ghost mq-btn-sm" onClick={onExit} title="Your progress is kept">
           <Icon name="exit" size={16} /> All sets
         </button>
@@ -268,6 +420,12 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
             {answeredCount}/{run.order.length} answered
           </span>
         </div>
+        {limit > 0 && (
+          <div className={`mq-timer mq-qs-timer${left <= 60_000 ? " over" : lowTime ? " low" : ""}`} role="timer" title="Time left">
+            <Icon name="clock" size={18} />
+            <span className="mq-timer-text">{formatClock(left)}</span>
+          </div>
+        )}
       </div>
 
       <div className="mq-progress" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={run.order.length} aria-valuenow={answeredCount}>
@@ -280,10 +438,14 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
             Question {pos + 1} of {run.order.length}
           </span>
           {q.page && <span className="mq-muted mq-qs-page">Book {q.page}</span>}
+          {q.topic && <span className="mq-muted mq-qs-page">Topic {q.topic}</span>}
         </div>
         <p className="mq-qs-qtext">{q.question}</p>
         {q.image && <img className="mq-qs-img" src={q.image} alt={`Figure for question ${pos + 1}`} loading="lazy" />}
         <OptionList q={q} chosen={chosen} onPick={pick} />
+        <button type="button" className={`mq-btn mq-btn-ghost mq-btn-sm mq-qs-flag${flagged ? " on" : ""}`} aria-pressed={flagged} onClick={toggleFlag}>
+          <Icon name="flag" size={16} /> {flagged ? "Marked for review" : "Mark for review"}
+        </button>
       </article>
 
       <div className="mq-qs-nav">
@@ -307,14 +469,16 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
             const a = run.answers[i];
             let cls = "mq-cell";
             if (a) cls += " answered";
+            if (run.flags?.[i]) cls += " guessed";
             if (p === pos) cls += " current";
             return (
-              <button key={i} type="button" className={cls} onClick={() => go(p)} aria-label={`Question ${p + 1}${a ? ", answered" : ""}`}>
+              <button key={i} type="button" className={cls} onClick={() => go(p)} aria-label={`Question ${p + 1}${a ? ", answered" : ""}${run.flags?.[i] ? ", marked for review" : ""}`}>
                 {p + 1}
               </button>
             );
           })}
         </div>
+        {flagCount > 0 && <p className="mq-muted mq-qs-legend">Orange dot = marked for review ({flagCount})</p>}
         {!isLast && (
           <button type="button" className="mq-btn mq-btn-ghost mq-btn-sm mq-qs-finish-early" onClick={tryFinish}>
             Finish now
@@ -323,7 +487,7 @@ function Quiz({ set, run, setRun, onFinish, onExit }) {
       </div>
 
       <Credit source={set.source} />
-      <p className="mq-muted mq-qs-hint">Tip: press A–{OPTION_LETTERS[q.options.length - 1]} to answer and ← → to move.</p>
+      <p className="mq-muted mq-qs-hint">Tip: press A–{OPTION_LETTERS[q.options.length - 1]} to answer, M to mark for review and ← → to move.</p>
     </div>
   );
 }
@@ -333,6 +497,10 @@ function Result({ set, run, onRetry, onRetryWrong, onBack }) {
   const wrong = run.order.filter((i) => !isCorrect(set.questions[i], run.answers[i]));
   const [filter, setFilter] = useState("all");
   const shown = filter === "wrong" ? wrong : run.order;
+  const chapters = run.partial ? [] : scoreByChapter(set, run);
+  const passMark = set.passPercent && !run.partial ? set.passPercent : 0;
+  const passed = r.percent >= (passMark || 50);
+  const limit = limitOf(set, run);
 
   return (
     <div className="mq-stack-lg">
@@ -347,14 +515,25 @@ function Result({ set, run, onRetry, onRetryWrong, onBack }) {
       />
 
       <div className="mq-card mq-qs-score">
-        <div className={`mq-qs-score-big ${r.percent >= 50 ? "pass" : "fail"}`}>{Math.round(r.percent)}%</div>
+        <div className={`mq-qs-score-big ${passed ? "pass" : "fail"}`}>{Math.round(r.percent)}%</div>
         <div className="mq-qs-score-text">
+          {passMark > 0 && (
+            <div>
+              <Badge tone={passed ? "success" : "danger"}>{passed ? "Pass" : "Not passed"}</Badge> <span className="mq-muted">Pass mark: {passMark}%</span>
+            </div>
+          )}
           <b>
             {r.right} of {r.total} correct
           </b>
           <span className="mq-muted">
             {r.wrong} wrong · {r.blank} unanswered
           </span>
+          {limit > 0 && (
+            <span className="mq-muted">
+              Time taken: {formatClock(run.elapsedMs ?? 0)} of {formatClock(limit)}
+              {run.timeUp && ". Time ran out, so the set was submitted."}
+            </span>
+          )}
           <div className="mq-qs-set-actions">
             <button type="button" className="mq-btn mq-btn-primary" onClick={onRetry}>
               <Icon name="refresh" size={16} /> Try again
@@ -369,6 +548,29 @@ function Result({ set, run, onRetry, onRetryWrong, onBack }) {
       </div>
 
       <Credit source={set.source} />
+
+      {chapters.length > 1 && (
+        <div className="mq-card">
+          <h4 className="mq-card-title">Score by chapter</h4>
+          <div className="mq-section-bars">
+            {chapters.map((c) => (
+              <div key={c.chapter} className="mq-section-bar">
+                <div className="mq-section-bar-head">
+                  <b>
+                    {c.chapter}. {c.title}
+                  </b>
+                  <span>
+                    {c.right}/{c.total}
+                  </span>
+                </div>
+                <div className="mq-progress">
+                  <i style={{ width: `${(c.right / c.total) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div>
         <div className="mq-section-row">
@@ -396,6 +598,7 @@ function Result({ set, run, onRetry, onRetryWrong, onBack }) {
                   <div className="mq-qs-qhead">
                     <span className="mq-pill">Question {p + 1}</span>
                     {q.page && <span className="mq-muted mq-qs-page">Book {q.page}</span>}
+                    {q.topic && <span className="mq-muted mq-qs-page">Topic {q.topic}</span>}
                   </div>
                   <p className="mq-qs-qtext">{q.question}</p>
                   {q.image && <img className="mq-qs-img" src={q.image} alt={`Figure for question ${p + 1}`} loading="lazy" />}

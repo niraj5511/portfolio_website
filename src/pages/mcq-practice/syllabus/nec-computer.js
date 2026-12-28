@@ -1,0 +1,136 @@
+// NEC Registration Examination: Computer Engineering syllabus (ACtE).
+// Same content as public/nec-computer-engineering-syllabus.pdf, with small spelling slips corrected.
+export const SYLLABUS_PDF = "/nec-computer-engineering-syllabus.pdf";
+
+export const SYLLABUS = [
+  {
+    chapter: 1,
+    code: "AExE01",
+    title: "Concept of Basic Electrical and Electronics Engineering",
+    topics: [
+      { no: "1.1", title: "Basic concept", text: "Ohm's law, electric voltage current, power and energy, conducting and insulating materials. Series and parallel electric circuits, star-delta and delta-star conversion, Kirchhoff's law, linear and non-linear circuit, bilateral and unilateral circuits, active and passive circuits." },
+      { no: "1.2", title: "Network theorems", text: "Concept of superposition theorem, Thevenin's theorem, Norton's theorem, maximum power transfer theorem. R-L, R-C, R-L-C circuits, resonance in AC series and parallel circuit, active and reactive power." },
+      { no: "1.3", title: "Alternating current fundamentals", text: "Principle of generation of alternating voltages and currents and their equations and waveforms, average, peak and rms values. Three phase system." },
+      { no: "1.4", title: "Semiconductor devices", text: "Semiconductor diode and its characteristics, BJT Configuration and biasing, small and large signal model, working principle and application of MOSFET and CMOS." },
+      { no: "1.5", title: "Signal generator", text: "Basic Principles of Oscillator, RC, LC and Crystal Oscillators Circuits. Waveform generators." },
+      { no: "1.6", title: "Amplifiers", text: "Classification of Output Stages, Class A Output Stage, Class B Output Stage, Class AB Output Stage, Biasing the Class AB Stage, Power BJTs, Transformer-Coupled Push-Pull Stages, and Tuned Amplifiers, op-amps." },
+    ],
+  },
+  {
+    chapter: 2,
+    code: "AExE02",
+    title: "Digital Logic and Microprocessor",
+    topics: [
+      { no: "2.1", title: "Digital logic", text: "Number Systems, Logic Levels, Logic Gates, Boolean algebra, Sum-of-Products Method, Product-of-Sums Method, Truth Table to Karnaugh Map." },
+      { no: "2.2", title: "Combinational and arithmetic circuits", text: "Multiplexers, Demultiplexers, Decoder, Encoder, Binary Addition, Binary Subtraction, operation on Unsigned and Signed Binary Numbers." },
+      { no: "2.3", title: "Sequential logic circuit", text: "RS Flip-Flops, Gated Flip-Flops, Edge Triggered Flip-Flops, Master-Slave Flip-Flops. Types of Registers, Applications of Shift Registers, Asynchronous Counters, Synchronous Counters." },
+      { no: "2.4", title: "Microprocessor", text: "Internal Architecture and Features of microprocessor, Assembly Language Programming." },
+      { no: "2.5", title: "Microprocessor system", text: "Memory Device Classification and Hierarchy, Interfacing I/O and Memory Parallel Interface. Introduction to Programmable Peripheral Interface (PPI), Serial Interface, Synchronous and Asynchronous Transmission, Serial Interface Standards. Introduction to Direct Memory Access (DMA) and DMA Controllers." },
+      { no: "2.6", title: "Interrupt operations", text: "Interrupt, Interrupt Service Routine, and Interrupt Processing." },
+    ],
+  },
+  {
+    chapter: 3,
+    code: "ACtE03",
+    title: "Programming Language and Its Applications",
+    topics: [
+      { no: "3.1", title: "Introduction to C programming", text: "C Tokens, Operators, Formatted/Unformatted Input/output, Control Statements, Looping, User-defined functions, Recursive functions, Array (1-D, 2-D, Multi-dimensional), and String manipulations." },
+      { no: "3.2", title: "Pointers, structure and data files in C programming", text: "Pointer Arithmetic, Pointer and array, passing pointer to function, Structure vs Union, array of structure, passing structure to function, structure and pointer, Input/output operations on files, and Sequential and Random Access to File." },
+      { no: "3.3", title: "C++ language constructs with objects and classes", text: "Namespace, Function Overloading, Inline functions, Default Argument, Pass/Return by reference, introduction to Class and object, Access Specifiers, Objects and the Member Access, Defining Member Function, Constructor and its type, and Destructor, Dynamic memory allocation for objects and object array, this Pointer, static Data Member and static Function, Constant Member Functions and Constant Objects, Friend Function and Friend Classes." },
+      { no: "3.4", title: "Features of object-oriented programming", text: "Operator overloading (unary, binary), data conversion, Inheritance (single, multiple, multilevel, hybrid, multipath), constructor/destructor in single/multilevel inheritances." },
+      { no: "3.5", title: "Pure virtual function and file handling", text: "Virtual function, dynamic binding, defining opening and closing a file, Input / Output operations on files, Error handling during input/output operations, Stream Class Hierarchy for Console Input /Output, Unformatted Input /Output Formatted Input /Output with ios Member functions and Flags, Formatting with Manipulators." },
+      { no: "3.6", title: "Generic programming and exception handling", text: "Function Template, Overloading Function Template, Class Template, Function Definition of Class Template, Standard Template Library (Containers, Algorithms, Iterators), Exception Handling Constructs (try, catch, throw), Multiple Exception Handling, Rethrowing Exception, Catching All Exceptions, Exception with Arguments, Exceptions Specification for Function, Handling Uncaught and Unexpected Exceptions." },
+    ],
+  },
+  {
+    chapter: 4,
+    code: "ACtE04",
+    title: "Computer Organization and Embedded System",
+    topics: [
+      { no: "4.1", title: "Control and central processing units", text: "Control Memory, addressing sequencing, Computer configuration, Microinstruction Format, Design of control unit, CPU Structure and Function, Arithmetic and logic Unit, Instruction formats, addressing modes, Data transfer and manipulation, RISC and CISC Pipelining parallel processing." },
+      { no: "4.2", title: "Computer arithmetic and memory system", text: "Arithmetic and Logical operation, The Memory Hierarchy, Internal and External memory, Cache memory principles, Elements of Cache design - Cache size, Mapping function, Replacement algorithm, write policy, Number of caches, Memory Write Ability and Storage Permanence, Composing Memory." },
+      { no: "4.3", title: "Input-Output organization and multiprocessor", text: "Peripheral devices, I/O modules Input-output interface, Modes of transfer Direct Memory access, Characteristics of multiprocessors, Interconnection Structure, Inter-processor Communication and synchronization." },
+      { no: "4.4", title: "Hardware-Software design issues on embedded system", text: "Embedded Systems overview, Classification of Embedded Systems. Custom Single-Purpose Processor Design, Optimizing Custom Single-Purpose Processors, Basic Architecture, Operation and Programmer's View, Development Environment. Application-Specific Instruction-Set Processors." },
+      { no: "4.5", title: "Real-Time operating and control system", text: "Operating System Basics, Task, Process, and Threads, Multiprocessing and Multitasking, Task Scheduling, Task Synchronization, Device Drivers, Open-loop and Closed-Loop control System overview, Control." },
+      { no: "4.6", title: "Hardware description language and IC technology", text: "VHDL Overview, Overflow and data representation using VHDL. Design of combinational and sequential logic using VHDL. Pipelining using VHDL." },
+    ],
+  },
+  {
+    chapter: 5,
+    code: "ACtE05",
+    title: "Concept of Computer Network and Network Security System",
+    topics: [
+      { no: "5.1", title: "Introduction to computer networks and physical layer", text: "Networking model, Protocols and Standards, OSI model and TCP/IP model, Networking Devices (Hubs, Bridges, Switches, and Routers) and Transmission media." },
+      { no: "5.2", title: "Data link layer", text: "Services, Error Detection and Corrections, Flow Control, Data Link Protocol, Multiple access protocols, LAN addressing and ARP (Address Resolution Protocol), Ethernet, IEEE 802.3(Ethernet), 802.4(Token Bus), 802.5(Token Ring), CSMA/CD, Wireless LANs, PPP (Point to Point Protocol), Wide area protocols." },
+      { no: "5.3", title: "Network layer", text: "Addressing (Internet address, classful address), Subnetting, Routing Protocols (RIP, OSPF, BGP, Unicast and multicast routing protocols), Routing algorithms (shortest path algorithm, flooding, distance vector routing, link state routing) Routing Protocols (ARP, RARP, IP, ICMP), and IPv6 (Packet formats, Extension headers, Transition from IPv4 to IPv6, and Multicasting)." },
+      { no: "5.4", title: "Transport layer", text: "The transport service, Transport protocols, Port and Socket, Connection establishment & Connection release, Flow control & buffering, Multiplexing & de-multiplexing, Congestion control algorithm." },
+      { no: "5.5", title: "Application layer", text: "Web (HTTP & HTTPS), File Transfer (FTP, PuTTY, Win SCP), Electronic Mail, DNS, P2P Applications, Socket Programming, Application server concept, and Concept of traffic analyzer (MRTG, PRTG, SNMP, Packet tracer, Wireshark)." },
+      { no: "5.6", title: "Network security", text: "Types of Computer Security, Types of Security Attacks, Principles of cryptography, RSA Algorithm, Digital Signatures, securing e-mail (PGP), Securing TCP connections (SSL), Network layer security (IPsec, VPN), Securing wireless LANs (WEP), Firewalls." },
+    ],
+  },
+  {
+    chapter: 6,
+    code: "ACtE06",
+    title: "Theory of Computation and Computer Graphics",
+    topics: [
+      { no: "6.1", title: "Introduction to finite automata", text: "Introduction to Finite Automata and Finite State Machine, Equivalence of DFA and NDFA, Minimization of Finite State Machines, Regular Expressions, Equivalence of Regular Expression and Finite Automata, Pumping lemma for regular language." },
+      { no: "6.2", title: "Introduction to context free language", text: "Introduction to Context Free Grammar (CFG), Derivation trees (Bottom-up and Top-down approach, Leftmost and Rightmost, Language of a grammar), Parse tree and its construction, Ambiguous grammar, Chomsky Normal Form (CNF), Greibach Normal Form (GNF), Backus-Naur Form (BNF), Push down automata, Equivalence of context free language and PDA, Pumping lemma for context free language, and Properties of context free Language." },
+      { no: "6.3", title: "Turing machine", text: "Introduction to Turing Machines (TM), Notations of Turing Machine, Acceptance of a string by a Turing Machines, Turing Machine as a Language Recognizer, Turing Machine as a Computing Function, Turing Machine as an enumerator of strings of a language, Turing Machine with Multiple Tracks, Turing Machine with Multiple Tapes, Non-Deterministic Turing Machines, Church-Turing Thesis, Universal Turing Machine for encoding of Turing Machine, Computational Complexity, Time and Space complexity of A Turing Machine, Intractability, Reducibility." },
+      { no: "6.4", title: "Introduction of computer graphics", text: "Overview of Computer Graphics, Graphics Hardware (Display Technology, Architecture of Raster-Scan Displays, Vector Displays, Display Processors, output device and Input Devices), Graphics Software and Software standards." },
+      { no: "6.5", title: "Two-dimensional transformation", text: "Two-dimensional translation, rotation, scaling, reflection, shear transformation, 2D composite transformation, 2D viewing pipeline, world to screen viewing transformation and clipping (Cohen Sutherland line clipping, Liang-Barsky Line Clipping)." },
+      { no: "6.6", title: "Three-dimensional transformation", text: "Three-dimensional translation, rotation, scaling, reflection, shear transformation, 3D composite transformation, 3D viewing pipeline, projection concepts (Orthographic, parallel, perspective projection)." },
+    ],
+  },
+  {
+    chapter: 7,
+    code: "ACtE07",
+    title: "Data Structures and Algorithm, Database System and Operating System",
+    topics: [
+      { no: "7.1", title: "Introduction to data structure, list, linked lists and trees", text: "Data types, data structures and abstract data types; time and space analysis of algorithms (Big oh, omega and theta notations), Linear data structure (Stack and queue implementation); Stack application: infix to postfix conversion, and evaluation of postfix expression, Array implementation of lists; Stack and Queues as list; and Static list structure, Static and dynamic list structure; Dynamic implementation of linked list; Types of Linked list: Singly Linked list, Doubly Linked list, and Circular Linked list; Basic operations on Linked list: creation of linked list, insertion of node in different positions, and deletion of nodes from different positions; Doubly linked lists and its applications, Concept of Tree, Operation in Binary tree, Tree search, insertion/deletions in Binary Tree, Tree traversals (pre-order, post-order and in-order), Height, level and depth of a tree, AVL balanced trees." },
+      { no: "7.2", title: "Sorting, searching, and graphs", text: "Types of sorting: internal and external; Insertion and selection sort; Exchange sort; Merge and Radix sort; Shell sort; Heap sort as a priority queue; Big 'O' notation and Efficiency of sorting; Search technique; Sequential search, Binary search and Tree search; General search tree; Hashing: Hash function and hash tables, and Collision resolution technique, Undirected and Directed Graphs, Representation of Graph, Transitive closure of graph, Warshall's algorithm, Depth First Traversal and Breadth First Traversal of Graph, Topological sorting (Depth first, Breadth first topological sorting), Minimum spanning trees (Prim's, Kruskal's and Round-Robin algorithms), Shortest-path algorithm (Greedy algorithm, and Dijkstra's Algorithm)." },
+      { no: "7.3", title: "Introduction to data models, normalization, and SQL", text: "Data Abstraction and Data Independence, Schema and Instances, E-R Model, Strong and Weak Entity Sets, Attributes and Keys, and E-R Diagram, Different Normal Forms (1st, 2nd, 3rd, BCNF), Functional Dependencies, Integrity Constraints and Domain Constraints, Relations (Joined, Derived), Queries under DDL and DML Commands, Views, Assertions and Triggering, Relational Algebra, Query Cost Estimation, Query Operations, Evaluation of Expressions, Query Optimization, and Query Decomposition." },
+      { no: "7.4", title: "Transaction processing, concurrency control and crash recovery", text: "ACID properties, Concurrent Executions, Serializability Concept, Lock based Protocols, Deadlock handling and Prevention, Failure Classification, Recovery and Atomicity, and Log-based Recovery." },
+      { no: "7.5", title: "Introduction to Operating System and process management", text: "Evolution of Operating System, Type of Operating System, Operating System Components, Operating System Structure, Operating System Services, Introduction to Process, Process description, Process states, Process control, Threads, Processes and Threads, and Types of scheduling, Principles of Concurrency, Critical Region, Race Condition, Mutual Exclusion, Semaphores and Mutex, Message Passing, Monitors, and Classical Problems of Synchronization." },
+      { no: "7.6", title: "Memory management, file systems and system administration", text: "Memory address, Swapping and Managing Free Memory Space, Virtual Memory Management, Demand Paging, Performance, and Page Replacement Algorithms, introduction to File, Directory and File Paths, File System Implementation, Impact of Allocation Policy on Fragmentation, Mapping File Blocks on The Disk Platter, File System Performance, Administration Tasks, User Account Management, Start and Shutdown Procedures." },
+    ],
+  },
+  {
+    chapter: 8,
+    code: "ACtE08",
+    title: "Software Engineering and Object-Oriented Analysis & Design",
+    topics: [
+      { no: "8.1", title: "Software process and requirements", text: "Software characteristics, Software quality attributes, Software process model (Agile Model, V-Model, Iterative Model, Prototype Model, and Big Bang Model), Computer-aided software engineering, Functional and non-functional requirements, User requirements, System requirement, Interface specification, The software requirements documents, Requirement's elicitation and analysis, and Requirement's validation and management." },
+      { no: "8.2", title: "Software design", text: "Design process, Design Concepts, Design Mode, Design Heuristic, Architectural design decisions, System organization, Modular decomposition styles, Control styles, Reference architectures, Multiprocessor architecture, Client-server architectures, Distributed object architectures, Inter-organizational distributed computing, Real-time software design, and Component-based software engineering." },
+      { no: "8.3", title: "Software testing, cost estimation, quality management, and configuration management", text: "Unit Testing, Integration testing, System testing, Component testing, Acceptance Testing, Test case design, Test automation, Metrics for testing, Algorithmic cost modeling, Project duration and staffing, Software quality assurance, Formal technical reviews, Formal approaches to SQA, Statistical software quality assurance, A framework for software metrics, Metrics for analysis and design model, ISO standards, CMMI, SQA plan, Configuration management planning, Change management, Version and release management, and CASE tools for configuration management." },
+      { no: "8.4", title: "Object-oriented fundamentals and analysis", text: "Defining Models, Requirement Process, Use Cases, Object Oriented Development Cycle, Unified Modeling Language, Building Conceptual Model, Adding Associations and Attributes, and Representation of System Behavior." },
+      { no: "8.5", title: "Object-oriented design", text: "Analysis to Design, Describing and Elaborating Use Cases, Collaboration Diagram, Objects and Patterns, Determining Visibility, and Class Diagram." },
+      { no: "8.6", title: "Object-oriented design implementation", text: "Programming and Development Process, Mapping Design to Code, Creating Class Definitions, from Design Class Diagrams, Creating Methods from Collaboration Diagram, Updating Class Definitions, Classes in Code, and Exception and Error Handling." },
+    ],
+  },
+  {
+    chapter: 9,
+    code: "ACtE09",
+    title: "Artificial Intelligence and Neural Networks",
+    topics: [
+      { no: "9.1", title: "Introduction to AI and intelligent agent", text: "Concept of Artificial Intelligence, AI Perspectives, History of AI, Applications of AI, Foundations of AI, Introduction of agents, Structure of Intelligent agent, Properties of Intelligent Agents, PEAS description of Agents, Types of Agents: Simple Reflexive, Model Based, Goal Based, Utility Based; and Environment Types: Deterministic, Stochastic, Static, Dynamic, Observable, Semi-observable, Single Agent, Multi Agent." },
+      { no: "9.2", title: "Problem solving and searching techniques", text: "Definition, Problem as a state space search, Problem formulation, Well-defined problems, Constraint satisfaction problem, Uninformed search techniques (Depth First Search, Breadth First Search, Depth Limited Search, Iterative Deepening Search, Bidirectional Search), Informed Search (Greedy Best first search, A* search, Hill Climbing, Simulated Annealing), Game playing, Adversarial search techniques, Minimax Search, and Alpha-Beta Pruning." },
+      { no: "9.3", title: "Knowledge representation", text: "Knowledge representations and Mappings, Approaches to Knowledge Representation, Issues in Knowledge Representation, Semantic Nets, Frames, Propositional Logic(PL) (Syntax, Semantics, Formal logic-connectives, tautology, validity, well-formed-formula, Inference using Resolution), Predicate Logic (FOPL, Syntax, Semantics, Quantification, Rules of inference, unification, resolution refutation system), Bayes' Rule and its use, Bayesian Networks, and Reasoning in Belief Networks." },
+      { no: "9.4", title: "Expert system and natural language processing", text: "Expert Systems, Architecture of an expert system, Knowledge acquisition, Declarative knowledge vs Procedural knowledge, Development of Expert Systems, Natural Language Processing Terminology, Natural Language Understanding and Natural Language Generation, Steps of Natural Language Processing, Applications of NLP, NLP Challenges, Machine Vision Concepts, Machine Vision Stages, and Robotics." },
+      { no: "9.5", title: "Machine learning", text: "Introduction to Machine Learning, Concepts of Learning, Supervised, Unsupervised and Reinforcement Learning, Inductive learning (Decision Tree), Statistical-based Learning (Naive Bayes Model), Fuzzy learning, Fuzzy Inferences System, Fuzzy Inference Methods, Genetic Algorithm (Genetic Algorithm Operators, Genetic Algorithm Encoding, Selection Algorithms, Fitness function, and Genetic Algorithm Parameters)." },
+      { no: "9.6", title: "Neural networks", text: "Biological Neural Networks Vs. Artificial Neural Networks (ANN), McCulloch-Pitts Neuron, Mathematical Model of ANN, Activation functions, Architectures of Neural Networks, The Perceptron, The Learning Rate, Gradient Descent, The Delta Rule, Hebbian learning, Adaline network, Multilayer Perceptron Neural Networks, Backpropagation Algorithm, Hopfield Neural Network." },
+    ],
+  },
+  {
+    chapter: 10,
+    code: "AALL10",
+    title: "Project Planning, Design and Implementation",
+    topics: [
+      { no: "10.1", title: "Engineering drawings and its concepts", text: "Fundamentals of standard drawing sheets, dimensions, scale, line diagram, orthographic projection, isometric projection/view, pictorial views, and sectional drawing." },
+      { no: "10.2", title: "Engineering Economics", text: "Understanding of project cash flow; discount rate, interest and time value of money; basic methodologies for engineering economics analysis (Discounted Payback Period, NPV, IRR & MARR); comparison of alternatives, depreciation system and taxation system in Nepal." },
+      { no: "10.3", title: "Project planning and scheduling", text: "Project classifications; project life cycle phases; project planning process; project scheduling (bar chart, CPM, PERT); resources levelling and smoothing; monitoring/evaluation/controlling." },
+      { no: "10.4", title: "Project management", text: "Information system; project risk analysis and management; project financing, tender and its process, and contract management." },
+      { no: "10.5", title: "Engineering professional practice", text: "Environment and society; professional ethics; regulatory environment; contemporary issues/problems in engineering; occupational health and safety; roles/responsibilities of Nepal Engineers Association (NEA)." },
+      { no: "10.6", title: "Engineering Regulatory Body", text: "Nepal Engineering Council (Acts & Regulations)." },
+    ],
+  },
+];
