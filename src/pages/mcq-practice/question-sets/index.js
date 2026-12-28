@@ -37,8 +37,9 @@ import panaComputerSet3 from "./pana-computer-set-3.js";
 import panaComputerSet4 from "./pana-computer-set-4.js";
 import panaComputerSet5 from "./pana-computer-set-5.js";
 import panaComputerSet6 from "./pana-computer-set-6.js";
+import panaComputerSet7 from "./pana-computer-set-7.js";
 
-const SETS = [panaComputerSet1, panaComputerSet2, panaComputerSet3, panaComputerSet4, panaComputerSet5, panaComputerSet6];
+const SETS = [panaComputerSet1, panaComputerSet2, panaComputerSet3, panaComputerSet4, panaComputerSet5, panaComputerSet6, panaComputerSet7];
 
 /** Correct letters of a question as a list (the book may accept more than one). */
 export const answersOf = (q) => (Array.isArray(q.answer) ? q.answer : [q.answer]);
